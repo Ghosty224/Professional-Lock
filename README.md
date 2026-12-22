@@ -12,7 +12,7 @@ Keep Jason and Lucia at **Professional** in story mode. Auto HUD hides the Crimi
 | --- | --- |
 | Game | GTA VI Recompiled (VODKA), story mode |
 | Game build | Xbox Series 1.0.2.1 |
-| Loader | [ViceHook 0.13.0](https://github.com/0x000NULL/vicehook/releases) |
+| Loader | [ViceHook 0.13.0+](https://github.com/0x000NULL/vicehook/releases) |
 
 ViceHook loads the ASI directly. No VISE scripts, trainer or extra launcher required. The plugin stays inactive on a different game build.
 
