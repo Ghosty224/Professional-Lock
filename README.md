@@ -4,14 +4,14 @@
 
 Keep Jason and Lucia at **Professional** in story mode. Auto HUD hides the Criminal Profile icon and silences its sound cue while you play. Your other HUD notifications and saved display settings stay as you left them.
 
-**[Download v1.3.0 for Windows x64](https://github.com/Ghosty224/Professional-Lock/releases/download/v1.3.0/ProfessionalLock-v1.3.0-Windows-x64.zip)** · [Install](#installation) · [Configure](#configuration) · [Changelog](CHANGELOG.md)
+**[Download v1.0.0](https://github.com/Ghosty224/Professional-Lock/releases/download/v1.0.0/ProfessionalLock-v1.0.0.zip)** · [Install](#installation) · [Configure](#configuration) · [Changelog](CHANGELOG.md)
 
 ## Requirements
 
 | Component | Tested setup |
 | --- | --- |
 | Game | GTA VI Recompiled (VODKA), story mode |
-| Game build | Xbox Series 1.0.2.1 on Windows x64 |
+| Game build | Xbox Series 1.0.2.1 |
 | Loader | [ViceHook 0.13.0](https://github.com/0x000NULL/vicehook/releases) |
 
 ViceHook loads the ASI directly. No VISE scripts, trainer or extra launcher required. The plugin stays inactive on a different game build.
@@ -20,7 +20,7 @@ ViceHook loads the ASI directly. No VISE scripts, trainer or extra launcher requ
 
 > **Back up your story save first.** Saves and autosaves can keep changes to your Criminal Profile, including removal of Irredeemable status.
 
-1. Close the game and download **ProfessionalLock-v1.3.0-Windows-x64.zip** from [Releases](https://github.com/Ghosty224/Professional-Lock/releases). The source archives are for building the mod.
+1. Close the game and download **ProfessionalLock-v1.0.0-Windows-x64.zip** from [Releases](https://github.com/Ghosty224/Professional-Lock/releases). The source archives are for building the mod.
 2. Open the ZIP's `mods` folder. Copy **ProfessionalLock.asi** and **ProfessionalLock.ini** into the folder that contains `ViceHook.dll`, usually `vodka\mods`.
 3. Start story mode. Both characters are enabled by default. No key press or calibration is needed.
 
