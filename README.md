@@ -20,7 +20,7 @@ ViceHook loads the ASI directly. No VISE scripts, trainer or extra launcher requ
 
 > **Back up your story save first.** Saves and autosaves can keep changes to your Criminal Profile, including removal of Irredeemable status.
 
-1. Close the game and download **ProfessionalLock-v1.0.0-Windows-x64.zip** from [Releases](https://github.com/Ghosty224/Professional-Lock/releases). The source archives are for building the mod.
+1. Close the game and download **ProfessionalLock-v1.0.0.zip** from [Releases](https://github.com/Ghosty224/Professional-Lock/releases). The source archives are for building the mod.
 2. Open the ZIP's `mods` folder. Copy **ProfessionalLock.asi** and **ProfessionalLock.ini** into the folder that contains `ViceHook.dll`, usually `vodka\mods`.
 3. Start story mode. Both characters are enabled by default. No key press or calibration is needed.
 
