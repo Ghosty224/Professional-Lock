@@ -6,7 +6,7 @@ constexpr uint64_t setting=0xAF1BDB6B235E0019ull;
 constexpr size_t offset=0x044BE950;
 static void* original;
 static volatile LONG active,raw=-1,readCount,changedCount,probeThread,probeSeen;
-static bool enabled,installed,attempted,failed,validated,loggedRead,loggedOverride;
+static bool enabled,installed,attempted,failed,validated,loggedRead,loggedOverride,loggedProbeFailure;
 static unsigned cooldown;
 static int last=-1;
 static LONG load(volatile LONG* v){return InterlockedCompareExchange(v,0,0);}
@@ -55,6 +55,7 @@ static void pause(){
 }
 static void configure(bool requested){
     enabled=requested && nativeExists(setting);
+    if(!enabled)pause();
     if(!enabled)logLine(requested?"[ProLock] HUD setting unavailable. Use Criminal Profile Off in the menu.":
                                  "[ProLock] HUD follows game preferences. Auto-hide disabled or one lead selected.");
 }
@@ -84,20 +85,32 @@ static void tick(HMODULE self,bool status){
         if(status){report();showNotification("[ProLock] Auto-hide inactive. Use Criminal Profile Off in UI.");}
         return;
     }
-    if(!status && cooldown){--cooldown;return;}
-    cooldown=29;
-    if(installed)InterlockedExchange(&active,1);
-    int effective=readSetting();
-    if(effective<0){fail();return;}
-    if(!installed && effective==1){
-        if(!install(self)){fail();return;}
-        InterlockedExchange(&active,1);
-        effective=readSetting();
+    // Always arm before profile updates, including on the first valid
+    // world frame and when the saved option is already Off. Installation
+    // is identity-checked, and is attempted only once per plugin lifetime.
+    if(!installed){
+        if(readSetting()<0 || !install(self)){fail();return;}
     }
-    if(effective!=0){fail();return;}
-    const int source=installed?load(&raw):0;
+    const bool wasActive=InterlockedExchange(&active,1)!=0;
+    // The cooldown is only for diagnostics, never for enabling the hook.
+    if(!status && wasActive && cooldown){--cooldown;return;}
+    cooldown=29;
+    const int effective=readSetting();
+    if(effective!=0){
+        if(!validated){fail();return;}
+        // A temporarily unavailable probe after validation must not turn
+        // off the hook. Unexpected calls still pass through unchanged.
+        if(!loggedProbeFailure){
+            logLine("[ProLock] HUD status probe unavailable; validated override retained.");
+            loggedProbeFailure=true;
+        }
+        if(status){report();showNotification("[ProLock] HUD probe unavailable; override remains armed.");}
+        return;
+    }
+    loggedProbeFailure=false;
+    const int source=load(&raw);
     if(!validated && installed){
-        logLine("[ProLock] AF1BDB6B235E0019 hook readback verified Off.");
+        logLine("[ProLock] AF1BDB6B235E0019 hook readback verified Off; continuous HUD guard armed.");
         validated=true;
     }
     if(source!=last || status){

@@ -1,66 +1,76 @@
-![Five Criminal Profile icons over Vice City with a gold lock on the yellow Professional face](assets/banner.jpg)
+![Professional Lock — five profile emblems with a gold lock](assets/banner.jpg)
 
 # Professional Lock for GTA VI
 
-Keep Jason and Lucia at **Professional** in story mode. Auto HUD hides the Criminal Profile icon and silences its sound cue while you play. Your other HUD notifications and saved display settings stay as you left them.
+Keep Jason and Lucia at **Professional** in GTA VI story mode. Professional Lock keeps their profile score and condition at the target values and suppresses the associated HUD portrait and notification cue.
 
-**[Download v1.0.0](https://github.com/Ghosty224/Professional-Lock/releases/download/v1.0.0/ProfessionalLock-v1.0.0.zip)** · [Install](#installation) · [Configure](#configuration) · [Changelog](CHANGELOG.md)
+**[Latest release](https://github.com/Ghosty224/Professional-Lock/releases)** · [Install](#installation) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
+
+## v1.0.1 — Continuous HUD & event filtering
+
+The continuous HUD guard stays active through character switches and loading transitions. It arms before profile correction and no longer disarms because a later status probe is temporarily unavailable.
+
+The shipped INI now enables the profile-event filter automatically. In an initial free-roam test, turning this filter on stopped the intermittent bottom-right Criminal Profile portrait from appearing. It filters profile actions, not the entire HUD.
+
+> Event filtering is enabled by default in this release at the request of the project owner. Full mission compatibility is not yet verified. If a mission or scripted sequence acts unexpectedly, set `FilterProfileEvents=0` and restart; the score lock and HUD guard remain enabled. The filter requires both characters to be enabled.
 
 ## Requirements
 
 | Component | Tested setup |
 | --- | --- |
 | Game | GTA VI Recompiled (VODKA), story mode |
-| Game build | Xbox Series 1.0.2.1 |
-| Loader | [ViceHook 0.13.0+](https://github.com/0x000NULL/vicehook/releases) |
+| Game build | Xbox Series 1.0.2.1 on Windows x64 |
+| Loader | [ViceHook 0.13.0](https://github.com/0x000NULL/vicehook/releases) |
 
-ViceHook loads the ASI directly. No VISE scripts, trainer or extra launcher required. The plugin stays inactive on a different game build.
+ViceHook loads the ASI directly. No VISE script or additional trainer is required. Unsupported game builds leave the mod inactive.
 
 ## Installation
 
-> **Back up your story save first.** Saves and autosaves can keep changes to your Criminal Profile, including removal of Irredeemable status.
+> Back up your story saves before installing. Profile changes can persist in saves.
 
-1. Close the game and download **ProfessionalLock-v1.0.0.zip** from [Releases](https://github.com/Ghosty224/Professional-Lock/releases). The source archives are for building the mod.
-2. Open the ZIP's `mods` folder. Copy **ProfessionalLock.asi** and **ProfessionalLock.ini** into the folder that contains `ViceHook.dll`, usually `vodka\mods`.
-3. Start story mode. Both characters are enabled by default. No key press or calibration is needed.
+1. Close the game. Download the Windows x64 release ZIP from [Releases](https://github.com/Ghosty224/Professional-Lock/releases).
+2. Copy the two files in its `mods` folder into your game’s mods directory alongside `ViceHook.dll`.
+3. Replace any previous Professional Lock ASI. Keep only one copy in the mods directory.
+4. Use the new INI to enable all defaults, or merge your existing settings and explicitly set `FilterProfileEvents=1`.
+5. Start story mode.
 
-Upgrading from an earlier version? Replace both files and reapply any custom INI options. Keep just one copy of the plugin.
-
-## How Auto HUD works
-
-The game can still show **On** under **Settings → UI → HUD Notifications → Criminal Profile**. Auto HUD makes the game scripts read **Off** while the plugin runs. If you already turned the setting off, the plugin leaves it alone.
-
-![The Criminal Profile toggle under HUD Notifications in the game's UI settings](assets/criminal-profile.webp)
-
-*The highlighted setting controls the profile icon and its sound. The screenshot shows the saved preference.*
+If you downloaded the source archive instead, extract it and run `Build-Update.cmd` with Visual Studio x64 C++ build tools installed. Use the resulting ASI and INI in the `mods` folder.
 
 ## Configuration
 
-Edit [ProfessionalLock.ini](mods/ProfessionalLock.ini) with the game closed. Use `1` to enable an option and `0` to disable it.
+Edit [ProfessionalLock.ini](mods/ProfessionalLock.ini) with the game closed.
 
-| Option | Default | Effect |
+| Option | Shipped default | Effect |
 | --- | :---: | --- |
-| `Enabled` | 1 | Runs the plugin. |
-| `Jason` | 1 | Keeps Jason at Professional. |
-| `Lucia` | 1 | Keeps Lucia at Professional. |
-| `AutoHideCriminalProfile` | 1 | Hides the icon and silences the cue. Requires both characters enabled. |
-| `SuppressEvents` | 1 | Asks the game to suppress profile changes where supported. |
-| `FilterProfileEvents` | 0 | Experimental. Skips profile events and can interfere with missions. Leave off for normal play. |
+| `Enabled` | 1 | Enable Professional Lock. |
+| `Jason` | 1 | Lock Jason at Professional. |
+| `Lucia` | 1 | Lock Lucia at Professional. |
+| `SuppressEvents` | 1 | Ask the game to suppress profile changes where supported. |
+| `AutoHideCriminalProfile` | 1 | Override the recognised profile HUD setting during play; requires both leads. |
+| `FilterProfileEvents` | 1 | Filter profile actions to prevent the intermittent portrait; requires both leads. Mission compatibility is not fully tested. |
 
-To keep the Professional lock and control notifications yourself, set `AutoHideCriminalProfile=0`. The game will follow your saved UI setting.
+The distributed INI enables the filter; a missing filter key retains the plugin's conservative fallback (off). Use `0` to opt out explicitly. No key press is needed when `FilterProfileEvents=1`.
 
-## Troubleshooting
+## HUD notifications
 
-- **No change in game?** Check `ViceHook.log` for `[ProLock]` and the two lines confirming Jason and Lucia are Professional. If neither appears, check your build and make sure the ASI is beside `ViceHook.dll`.
-- **Still seeing the icon or hearing the cue?** Press **Alt + F7** in free roam for status. If the override is unavailable, set Criminal Profile to **Off** in the menu shown above. When reporting a problem, include your versions and the relevant `[ProLock]` lines.
-- **Mission behaving strangely?** **Alt + F8** toggles the experimental event filter for the current session. Close the game and restart with `FilterProfileEvents=0` to return to the default.
+![Criminal Profile toggle under HUD Notifications](assets/criminal-profile.webp)
+
+Auto HUD makes the observed Criminal Profile notification query read Off while the mod runs. It does not edit the saved UI preference. The profile event filter complements this override when a profile action would otherwise trigger the portrait directly. Other HUD elements are not intentionally modified.
+
+## Hotkeys and troubleshooting
+
+- **Alt + F7:** log HUD state, query/override counters and event-filter counters to `ViceHook.log`.
+- **Alt + F8:** toggle the profile-event filter for the current session. The INI controls the default on the next launch.
+- If the popup still appears, verify both character options and the filter are enabled, try setting **Settings → UI → HUD Notifications → Criminal Profile** to Off, and send the `[ProLock]` log lines after pressing Alt + F7.
+- If scripted gameplay behaves unexpectedly, disable the filter and restart. The rank lock remains independent.
+- If the mod is inactive, check the game build and ViceHook version in your log.
 
 ## Removal
 
-Close the game and delete `ProfessionalLock.asi` and `ProfessionalLock.ini`. The game resumes using its saved HUD preference. Load your backup if you want your previous profile values back.
+Close the game. Remove `ProfessionalLock.asi` and `ProfessionalLock.ini` from the mods folder. Use a backed-up save if you want to restore prior profile values.
 
 ## Development
 
 [Build instructions, offline tests and credits](Source/BUILD.md) · [Release history](CHANGELOG.md)
 
-Unofficial single-player mod. This project is independent of Rockstar Games and Take-Two Interactive.
+This is an unofficial single-player mod and is not affiliated with Rockstar Games or Take-Two Interactive.

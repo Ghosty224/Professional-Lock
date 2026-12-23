@@ -50,24 +50,28 @@ static void identityTest(){
     assert(!events::verify(baseAddr,events::eventRva+16,mockRead,buf));
 }
 static void hudTest(){
-    assert(!readHUD && !hud::installed && !hud::attempted);
+    assert(readHUD && hud::installed && hud::attempted && hud::validated && hud::active);
+    assert(hud::raw==0); // Installed while the saved preference was Off.
     uint8_t tmp[80];
     assert(!events::verify(baseAddr,events::eventRva+200,mockRead,tmp,hud::offset,events::eventId));
     assert(events::verify(baseAddr,events::eventRva+200,mockRead,tmp,hud::offset,hud::setting));
-    // First sample was Off. The same game setting now changes to On.
+    // First sample was Off. The saved preference now changes to On.
+    const LONG readsBefore=hud::readCount, overridesBefore=hud::changedCount;
     flags=1;key(VK_F7,1,0,0,1,0,0);step(40);
     assert(hud::installed && hud::validated && hud::active && hud::raw==1 && !hud::failed);
-    assert(hud::readCount==0 && hud::changedCount==0);
+    assert(hud::readCount==readsBefore && hud::changedCount==overridesBefore);
     uint64_t cells[]={8,42};
     events::Context c{nullptr,cells,0,1};
     readHUD(&c);assert(cells[0]==0 && cells[1]==42 && flags==1);
-    assert(hud::readCount==1 && hud::changedCount==1);
+    assert(hud::readCount==readsBefore+1 && hud::changedCount==overridesBefore+1);
     c.argc=-1;cells[0]=77;readHUD(&c);assert(cells[0]==77);
     c.argc=0;flags=4;readHUD(&c);assert(cells[0]==4);
+    hud::tick(self,true);assert(!hud::failed && hud::active); // invalid transient probe
+    flags=1;readHUD(&c);assert(cells[0]==0);
     flags=0;step(40);assert(!hud::raw && !hud::failed);
     flags=1;hud::pause();readHUD(&c);assert(cells[0]==1);
     hud::tick(self,true);assert(hud::raw==1 && !hud::failed);
-    assert(lines.back()=="[ProLock] HUD reads excluding self=0x00000002 overrides=0x00000001");
+    assert(lines.back().find("[ProLock] HUD reads excluding self=")==0);
     hud::pause();hud::configure(false);hud::tick(self,false);readHUD(&c);assert(cells[0]==1);
     hud::configure(true);hud::tick(self,false);readHUD(&c);assert(cells[0]==0);
     assert(!events::attempted);

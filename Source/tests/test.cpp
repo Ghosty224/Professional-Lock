@@ -10,8 +10,11 @@ struct Player {
 static Player characters[2];
 static bool loadingNow,switchingNow,blockSetter,invalidPed;
 static int ticks;
+static bool expectGuardOnWrites;
+static unsigned guardedWrites;
+static void (*onWait)(DWORD);
 struct Stop {};
-static void scriptWait(DWORD) { if (--ticks<=0) throw Stop{}; }
+static void scriptWait(DWORD ms) { if(onWait)onWait(ms); if (--ticks<=0) throw Stop{}; }
 static uint64_t* nativeCall(){
     result[0]=result[1]=0;
     if(id==hud::setting){
@@ -32,6 +35,18 @@ static uint64_t* nativeCall(){
         else if(id==P::setScore||id==P::setCondition){
             assert(count==2 && args[1]==0);
             ++c.writes;
+            if(expectGuardOnWrites){
+                assert(hud::active && readHUD);
+                // Simulate the game re-reading an enabled HUD preference
+                // during the rank correction itself, before the next tick.
+                unsigned previous=flags;flags=1;
+                uint64_t cells[]={1,42};
+                events::Context ctx{nullptr,cells,0,1};
+                readHUD(&ctx);
+                assert(cells[0]==0 && cells[1]==42);
+                flags=previous;
+                ++guardedWrites;
+            }
             if(!blockSetter || !c.suppressed){
                 if(id==P::setScore)c.score=0.f;else c.condition=0;
             }
@@ -54,11 +69,34 @@ int main(){
     switchingNow=true;step();switchingNow=false;
     invalidPed=true;step();invalidPed=false;
     assert(!j.writes && !l.writes && !j.suppressed && !l.suppressed);
-    step(1000);assert(j.writes==2 && l.writes==1 && j.score==0 && !j.condition && l.score==0);
+    identityTest();
+    expectGuardOnWrites=true;
+    step(1000);
+    expectGuardOnWrites=false;
+    assert(guardedWrites==3);
+    assert(j.writes==2 && l.writes==1 && j.score==0 && !j.condition && l.score==0);
     assert(j.suppressed && l.suppressed);
     assert(!events::attempted && !events::armed && key);
-    identityTest();
     hudTest();
+    // Loading and character switching do not release a previously validated
+    // HUD hook, even while the profile write loop is suspended.
+    flags=1;
+    unsigned jBefore=j.writes,lBefore=l.writes;
+    onWait=[](DWORD ms){
+        if(ms==100){
+            assert(hud::active);
+            uint64_t cells[]={1,42};
+            events::Context ctx{nullptr,cells,0,1};
+            readHUD(&ctx);assert(cells[0]==0 && cells[1]==42);
+        }
+    };
+    loadingNow=true;step();loadingNow=false;
+    switchingNow=true;step();switchingNow=false;
+    invalidPed=true;step();invalidPed=false;
+    onWait=nullptr;
+    assert(j.writes==jBefore && l.writes==lBefore);
+    expectGuardOnWrites=true; j.score=-30;step();expectGuardOnWrites=false;
+    assert(j.score==0 && guardedWrites==4);
     key(VK_F8,1,0,0,0,0,0);key(VK_F8,1,0,0,1,1,0);key(VK_F8,1,0,0,1,0,1);
     assert(!toggleRequested);
     key(VK_F8,1,0,0,1,0,0);assert(toggleRequested);
@@ -71,8 +109,8 @@ int main(){
     replay(false);
     toggleFilter();events::ready(true);assert(events::armed);
     loadingNow=true;step();loadingNow=false;assert(!events::armed);
-    assert(!hud::active);
-    unload();assert(!l.suppressed && !j.suppressed && !events::armed);
+    assert(hud::active);
+    unload();assert(!hud::active);assert(!l.suppressed && !j.suppressed && !events::armed);
 
     blockSetter=false;absent=P::suppress;disabledKey=L"Jason";j.score=-33;l.score=-30;step();
     assert(j.score==-33 && l.score==0 && !l.suppressed);

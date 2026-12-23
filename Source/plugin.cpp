@@ -100,7 +100,7 @@ void toggleFilter(){
 }
 
 void run() {
-    logLine("[ProLock] ProfessionalLock 1.3.0 Auto HUD loaded.");
+    logLine("[ProLock] ProfessionalLock 1.3.1 Continuous HUD loaded.");
     if (getGameVersion() != P::build) {
         logLine("[ProLock] Inactive. Requires Xbox Series 1.0.2.1.");
         return;
@@ -132,16 +132,19 @@ void run() {
         events::report(false);
         if (!game.inWorld()) {
             events::ready(false);
-            statusRequested=false;hud::pause();
+            statusRequested=false;
+            // Keep a verified preference override active through loading
+            // and character switches; never let the rank HUD briefly rearm.
+            // Profile reads/writes and event filtering still wait for gameplay.
             stable=0;
             for(auto& p:leads)p.retry=0;
             scriptWait(100);
             continue;
         }
+        hud::tick(self,statusRequested);statusRequested=false;
         if(stable<2){++stable;scriptWait(0);continue;}
         for(auto& p:leads)P::update(game,p,block);
         events::ready(bothEnabled && leads[0].active && leads[1].active);
-        hud::tick(self,statusRequested);statusRequested=false;
         scriptWait(0);
     }
 }
